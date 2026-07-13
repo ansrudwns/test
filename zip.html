@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>문경준.zip</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    boxShadow: {
+                        // 레트로한 느낌을 주는 솔리드 그림자 (라이트/다크)
+                        'retro': '4px 4px 0px 0px rgba(0,0,0,1)',
+                        'retro-sm': '2px 2px 0px 0px rgba(0,0,0,1)',
+                        'retro-dark': '4px 4px 0px 0px rgba(255,255,255,0.8)',
+                        'retro-sm-dark': '2px 2px 0px 0px rgba(255,255,255,0.8)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; } /* 코드 및 경로 표시에 사용할 고정폭 폰트 */
+        
+        /* 레트로 버튼 클릭 효과 */
+        .retro-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: none !important;
+        }
+
+        .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-indigo-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex items-center justify-center p-4 transition-colors duration-300 pattern-isometric pattern-slate-200 pattern-bg-white dark:pattern-slate-800 dark:pattern-bg-slate-900 pattern-size-6 pattern-opacity-40">
+
+    <!-- 메인 컨테이너 (레트로 윈도우 스타일) -->
+    <div id="app" class="w-full max-w-md bg-white dark:bg-slate-800 rounded-xl overflow-hidden relative transition-colors duration-300 border-2 border-black dark:border-slate-500 shadow-retro dark:shadow-retro-dark">
+        
+        <!-- 레트로 OS 타이틀 바 -->
+        <div class="bg-slate-200 dark:bg-slate-700 border-b-2 border-black dark:border-slate-500 px-4 py-3 flex justify-between items-center">
+            <div class="flex gap-2">
+                <div class="w-3 h-3 rounded-full bg-red-400 border-2 border-black dark:border-slate-800"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-400 border-2 border-black dark:border-slate-800"></div>
+                <div class="w-3 h-3 rounded-full bg-green-400 border-2 border-black dark:border-slate-800"></div>
+            </div>
+            <div class="font-bold text-sm tracking-widest font-mono">문경준.zip</div>
+            <button onclick="toggleTheme()" id="theme-toggle" class="text-sm p-1 rounded hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
+                🌙
+            </button>
+        </div>
+
+        <div class="p-6 text-center">
+            <div id="start-screen" class="py-4">
+                <div class="text-8xl mb-6 animate-bounce">🗂️</div>
+                <h1 class="text-3xl font-bold mb-3 tracking-tight">문경준.zip</h1>
+                <p class="text-slate-500 dark:text-slate-400 mb-8 font-medium">문경준에 대한 정보가 압축되어 있습니다.</p>
+                <button onclick="startUnzip()" class="retro-btn w-full py-4 bg-sky-400 hover:bg-sky-500 text-black border-2 border-black shadow-retro rounded-lg font-bold transition-all text-lg">
+                    압축 풀어보기
+                </button>
+            </div>
+
+            <div id="unzip-screen" class="hidden py-8">
+                <div class="text-5xl mb-6 animate-pulse">⏳</div>
+                <p class="font-bold mb-4 text-slate-700 dark:text-slate-300 font-mono" id="unzip-text">Unzipping files...</p>
+                <div class="w-full bg-white dark:bg-slate-700 border-2 border-black dark:border-slate-500 rounded-lg h-6 overflow-hidden shadow-inner p-1">
+                    <div id="progress-bar" class="bg-sky-400 h-full w-0 transition-all duration-300 border-r-2 border-black"></div>
+                </div>
+            </div>
+
+            <div id="main-content" class="hidden text-left fade-in">
+                <div class="flex justify-between items-end mb-6 pb-3 border-b-2 border-black/10 dark:border-white/10">
+                    <div>
+                        <h2 class="text-xl font-bold font-mono">C:\Home\문경준></h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-bold">4 Items found.</p>
+                    </div>
+                    <button onclick="resetApp()" class="retro-btn text-xs px-3 py-2 bg-yellow-300 dark:bg-yellow-500 text-black border-2 border-black shadow-retro-sm rounded font-bold transition-all">
+                        다시 압축
+                    </button>
+                </div>
+                <!-- 파일 아이콘 영역 -->
+                <div class="grid grid-cols-2 gap-4" id="folder-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 창 (마찬가지로 레트로 윈도우 스타일 적용) -->
+    <div id="modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50 transition-opacity">
+        <div id="modal-content" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 w-full max-w-lg rounded-xl overflow-hidden transform scale-95 opacity-0 transition-all duration-200 border-2 border-black dark:border-slate-500 shadow-retro dark:shadow-retro-dark flex flex-col max-h-[85vh]">
+            
+            <!-- 모달 타이틀 바 -->
+            <div class="bg-sky-200 dark:bg-sky-900 border-b-2 border-black dark:border-slate-500 px-4 py-3 flex justify-between items-center shrink-0">
+                <div class="font-bold text-sm font-mono flex items-center gap-2">
+                    <span id="modal-icon-title">📄</span> <span id="modal-title-text">Viewer</span>
+                </div>
+                <button onclick="closeModal()" class="retro-btn w-6 h-6 flex items-center justify-center bg-red-400 text-black border-2 border-black shadow-retro-sm text-sm font-bold rounded-sm">✕</button>
+            </div>
+            
+            <!-- 모달 본문 영역 (스크롤 가능) -->
+            <div id="modal-body" class="p-6 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script>
+        // 콘텐츠 데이터 (포트폴리오 링크를 hello로 이동)
+        const CONFIG = {
+            hello: { 
+                title: "hello.txt", 
+                content: "안녕하세요! 문경준입니다. 기록하고 배우는 것을 좋아하며, 새로운 기술과 아이디어에 관심이 많습니다. 이 페이지를 통해 저에 대해 조금씩 알아가 주시면 좋겠습니다.",
+                image: "image_e4903c.jpg",
+                info: { "이름": "문경준", "생년월일": "2000.09.18.", "전공": "에너지자원공학과" },
+                portfolio: "https://ansrudwns.github.io/portfolio/" // 포트폴리오 링크 이동됨
+            },
+            likes: { 
+                title: "likes.folder", 
+                items: [
+                    { title: "러닝", emoji: "🏃", images: ["image_e4f1d4.jpg"], desc: "러닝을 좋아했었습니다. 곧 다시 시작할 계획입니다.", rotate: true },
+                    { title: "재리", emoji: "🐶", images: ["image_e4f1f1.jpg"], desc: "누나네 강아지 재리입니다. 아주 귀엽습니다." },
+                    { title: "해커톤 참가", emoji: "🏆", images: ["image_e4f210.jpg"], desc: "해커톤에 적극적으로 참여해왔습니다. Busan Codex Ralphton에서 Host Awards에 선정된 적이 있습니다. 자랑입니다." },
+                    { title: "Craft", emoji: "🏺", images: ["image_e4f301.jpg", "image_e4f302.jpg", "image_e4f303.jpg"], desc: "도예와 같이 손으로 만드는 작업을 좋아합니다." }
+                ]
+            },
+            lately: { 
+                title: "lately.log", 
+                logs: ["SSAFY 입과", "첫 자취 시작", "SSAFYcial 지원"] 
+            },
+            contact: { 
+                title: "Contact", 
+                email: "m86865@naver.com",
+                blog: "https://m86865.tistory.com/"
+            }
+        };
+
+        // 테마 관리
+        let isDarkMode = false;
+        function toggleTheme() {
+            const htmlTag = document.documentElement;
+            const themeBtn = document.getElementById('theme-toggle');
+            isDarkMode = !isDarkMode;
+            if (isDarkMode) {
+                htmlTag.classList.add('dark');
+                themeBtn.innerText = '☀️';
+            } else {
+                htmlTag.classList.remove('dark');
+                themeBtn.innerText = '🌙';
+            }
+        }
+
+        // 압축 풀기 애니메이션 로직
+        function startUnzip() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('unzip-screen').classList.remove('hidden');
+            let progress = 0;
+            const bar = document.getElementById('progress-bar');
+            const text = document.getElementById('unzip-text');
+            
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 20) + 10; // 자연스러운 로딩을 위한 랜덤 증가
+                if (progress > 100) progress = 100;
+                
+                bar.style.width = progress + "%";
+                text.innerText = `Unzipping... ${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    text.innerText = "압축 해제 완료!";
+                    setTimeout(() => {
+                        document.getElementById('unzip-screen').classList.add('hidden');
+                        renderMain();
+                    }, 600);
+                }
+            }, 250);
+        }
+
+        // 다시 압축(초기화) 로직
+        function resetApp() {
+            document.getElementById('main-content').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('progress-bar').style.width = "0%";
+            document.getElementById('unzip-text').innerText = "Unzipping files...";
+        }
+
+        // 메인 화면 폴더 렌더링
+        function renderMain() {
+            const grid = document.getElementById('folder-grid');
+            grid.innerHTML = "";
+            ['hello', 'likes', 'lately', 'contact'].forEach(key => {
+                const item = CONFIG[key];
+                const btn = document.createElement('button');
+                
+                // 레트로 스타일 파일/폴더 아이콘
+                btn.className = "retro-btn p-4 bg-white dark:bg-slate-700 border-2 border-black dark:border-slate-500 shadow-retro-sm dark:shadow-retro-sm-dark rounded-lg flex flex-col items-center gap-3 hover:bg-sky-50 dark:hover:bg-slate-600 transition-all group";
+                btn.onclick = () => openModal(key);
+                
+                let icon = '📄';
+                if (key === 'likes') icon = '📁';
+                if (key === 'lately') icon = '📋';
+                if (key === 'contact') icon = '📇'; 
+                
+                btn.innerHTML = `
+                    <div class="text-4xl group-hover:scale-110 transition-transform">${icon}</div>
+                    <span class="text-sm font-bold font-mono text-slate-700 dark:text-slate-200">${item.title}</span>
+                `;
+                grid.appendChild(btn);
+            });
+            document.getElementById('main-content').classList.remove('hidden');
+        }
+
+        const modal = document.getElementById('modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalBody = document.getElementById('modal-body');
+        const modalTitleText = document.getElementById('modal-title-text');
+        const modalIconTitle = document.getElementById('modal-icon-title');
+
+        // 모달 열기 및 내용 구성
+        function openModal(type, detailIndex = null) {
+            modal.classList.remove('hidden');
+            setTimeout(() => modalContent.classList.remove('scale-95', 'opacity-0'), 10);
+            
+            const data = CONFIG[type];
+            let html = "";
+            
+            // 모달 타이틀바 업데이트
+            modalTitleText.innerText = data.title;
+            
+            if (type === 'hello') {
+                modalIconTitle.innerText = '📄';
+                html += `
+                    <div class="w-full aspect-square sm:aspect-video mb-5 overflow-hidden rounded-lg border-2 border-black bg-slate-100 dark:bg-slate-700 shadow-inner relative">
+                        <img src="${data.image}" class="absolute inset-0 w-full h-full object-contain" onerror="this.src='https://placehold.co/400x300/e2e8f0/64748b?text=Profile'">
+                    </div>
+                    <h3 class="font-bold text-2xl mb-3">Hello! 👋</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm mb-6 leading-relaxed bg-slate-50 dark:bg-slate-700/50 p-4 border-2 border-slate-200 dark:border-slate-600 rounded-lg">${data.content}</p>
+                    
+                    <div class="bg-black text-green-400 p-4 rounded-lg text-sm overflow-x-auto border-2 border-black font-mono shadow-inner mb-6">
+<pre><code>{
+  "이름": "${data.info.이름}",
+  "생년월일": "${data.info.생년월일}",
+  "전공": "${data.info.전공}"
+}</code></pre>
+                    </div>
+                    
+                    <!-- 포트폴리오 버튼 (contact에서 이동됨) -->
+                    <a href="${data.portfolio}" target="_blank" class="retro-btn block w-full py-3 bg-sky-400 hover:bg-sky-500 text-black text-center font-bold border-2 border-black shadow-retro rounded-lg transition-all text-sm">
+                        🚀 포트폴리오 구경하기
+                    </a>
+                    `;
+            
+            } else if (type === 'likes') {
+                modalIconTitle.innerText = '📁';
+                if (detailIndex !== null) {
+                    const item = data.items[detailIndex];
+                    html += `
+                        <button onclick="openModal('likes')" class="retro-btn text-xs bg-slate-200 dark:bg-slate-700 text-black dark:text-white border-2 border-black dark:border-slate-500 shadow-retro-sm px-3 py-1 font-bold mb-4 rounded-md">← 뒤로가기</button>
+                        <div class="grid grid-cols-1 gap-4 mb-5">
+                            ${item.images.map(img => `
+                                <div class="w-full aspect-video overflow-hidden rounded-lg border-2 border-black bg-slate-100 dark:bg-slate-700 relative flex justify-center items-center">
+                                    <img src="${img}" class="absolute inset-0 w-full h-full object-contain ${item.rotate ? '-rotate-90' : ''}" onerror="this.src='https://placehold.co/400x300/e2e8f0/64748b?text=Image'">
+                                </div>
+                            `).join('')}
+                        </div>
+                        <h3 class="font-bold text-xl mb-3 flex items-center gap-2 border-b-2 border-black dark:border-slate-500 pb-2">${item.emoji} ${item.title}</h3>
+                        <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-sm">${item.desc}</p>`;
+                } else {
+                    html += `<div class="grid grid-cols-1 gap-4">`;
+                    data.items.forEach((item, index) => {
+                        html += `
+                            <button onclick="openModal('likes', ${index})" class="retro-btn text-left p-4 bg-white dark:bg-slate-700 hover:bg-yellow-50 dark:hover:bg-slate-600 rounded-lg border-2 border-black dark:border-slate-500 flex items-center gap-4 transition shadow-retro-sm group">
+                                <div class="w-12 h-12 shrink-0 bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center text-2xl border-2 border-black dark:border-slate-500 group-hover:scale-110 transition-transform">
+                                    ${item.emoji}
+                                </div>
+                                <span class="font-bold text-slate-700 dark:text-slate-100 text-lg">${item.title}</span>
+                            </button>`;
+                    });
+                    html += `</div>`;
+                }
+
+            } else if (type === 'lately') {
+                modalIconTitle.innerText = '📋';
+                html += `
+                    <ul class="space-y-4">
+                        ${data.logs.map(log => `
+                            <li class="p-4 bg-white dark:bg-slate-700 border-2 border-black dark:border-slate-500 rounded-lg text-sm font-bold text-slate-700 dark:text-slate-100 shadow-retro-sm flex items-center gap-3">
+                                <span class="text-sky-500 text-xl">></span> ${log}
+                            </li>
+                        `).join('')}
+                    </ul>`;
+            
+            } else if (type === 'contact') {
+                modalIconTitle.innerText = '📇';
+                html += `
+                    <p class="mb-6 text-slate-600 dark:text-slate-300 text-sm font-bold border-b-2 border-black dark:border-slate-500 pb-3">궁금한 점이 있다면 언제든 메일 주세요!</p>
+                    
+                    <div class="flex flex-col gap-4">
+                        <!-- 이메일 박스 (클릭 안됨) -->
+                        <div class="w-full py-4 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg border-2 border-black dark:border-slate-500 flex items-center justify-center gap-2 font-mono text-sm shadow-inner">
+                            <span>📧</span> ${data.email}
+                        </div>
+                        
+                        <!-- 블로그 버튼 -->
+                        <a href="${data.blog}" target="_blank" class="retro-btn w-full py-4 bg-orange-400 hover:bg-orange-500 text-black rounded-lg text-center font-bold shadow-retro border-2 border-black transition-all flex justify-center items-center gap-2">
+                            <span>📝</span> Blog 구경하기
+                        </a>
+                    </div>`;
+            }
+            
+            modalBody.innerHTML = html;
+        }
+
+        // 모달 닫기
+        function closeModal() {
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modalBody.innerHTML = "";
+            }, 200);
+        }
+
+        // 배경 클릭 시 모달 닫기
+        modal.onclick = (e) => { 
+            if(e.target === modal) closeModal(); 
+        };
+    </script>
+</body>
+</html>
