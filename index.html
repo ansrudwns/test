@@ -147,8 +147,9 @@
         .viewer-close { width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); display: grid; place-items: center; cursor: pointer; }
         .viewer-body { max-height: calc(84vh - 52px); overflow: auto; padding: 34px; }
         .preview-title { margin: 0 0 14px; font-size: 25px; }
-        .preview-copy { color: #d5d5d7; font-size: 15px; line-height: 1.75; }
+        .preview-copy { color: #d5d5d7; font-size: 15px; line-height: 1.75; word-break: keep-all; overflow-wrap: break-word; }
         .profile-document { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); gap: 28px; align-items: center; }
+        .profile-document > div { min-width: 0; }
         .profile-document img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
         .code-preview { margin: 0; padding: 22px; overflow: auto; border-radius: 10px; background: #101114; color: #d9e7ff; font: 13px/1.75 ui-monospace, SFMono-Regular, Menlo, monospace; }
         .contact-actions { display: grid; gap: 12px; }
@@ -157,6 +158,7 @@
         .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .gallery-card { overflow: hidden; border-radius: 12px; background: rgba(255, 255, 255, .06); }
         .gallery-card img { width: 100%; aspect-ratio: 4 / 3; display: block; object-fit: cover; }
+        .gallery-card img.running-photo { object-fit: contain; transform: rotate(-90deg); }
         .gallery-card div { padding: 12px; }
         .gallery-card h3 { margin: 0 0 5px; font-size: 15px; }
         .gallery-card p { margin: 0; color: var(--secondary); font-size: 12px; line-height: 1.5; }
@@ -351,7 +353,7 @@ END:VCARD</code></pre><a class="action-link" href="mailto:m86865@naver.com"><i c
             likes: {
                 title: 'likes',
                 html: `<div class="gallery">
-                    <article class="gallery-card"><img src="image_e4f1d4.jpg" alt="러닝 사진"><div><h3>running.jpg</h3><p>러닝을 좋아하며 다시 꾸준히 시작할 계획입니다.</p></div></article>
+                    <article class="gallery-card"><img class="running-photo" src="image_e4f1d4.jpg" alt="러닝 사진"><div><h3>running.jpg</h3><p>러닝을 좋아하며 다시 꾸준히 시작할 계획입니다.</p></div></article>
                     <article class="gallery-card"><img src="image_e4f1f1.jpg" alt="강아지 재리 사진"><div><h3>jaeri.heic</h3><p>누나네 강아지 재리입니다.</p></div></article>
                     <article class="gallery-card"><img src="image_e4f210.jpg" alt="해커톤 참가 사진"><div><h3>hackathon.png</h3><p>Busan Codex Ralphton Host Awards 수상 기록입니다.</p></div></article>
                     <article class="gallery-card"><img src="image_e4f301.jpg" alt="도예 작업 사진"><div><h3>craft-01.jpg</h3><p>손으로 만드는 도예 작업을 좋아합니다.</p></div></article>
