@@ -174,10 +174,25 @@
         }
 
         @media (max-width: 700px) {
-            body { min-height: 100dvh; overflow: hidden; background: var(--mobile-bg); }
+            body { min-height: 100dvh; overflow: hidden; display: grid; place-items: center; background: #101114; }
+            body::before {
+                content: ""; position: fixed; z-index: 101; top: max(20px, calc(50% - 410px)); left: 50%;
+                width: 86px; height: 23px; transform: translateX(-50%); border: 1px solid #303034; border-radius: 999px;
+                background: #050506; box-shadow: inset 0 1px rgba(255, 255, 255, .04); pointer-events: none;
+            }
+            body::after {
+                content: ""; position: fixed; z-index: 100; top: 50%; left: 50%;
+                width: min(390px, calc(100vw - 16px)); height: min(844px, calc(100dvh - 16px));
+                transform: translate(-50%, -50%); border: 7px solid #303034; border-radius: 50px;
+                box-shadow: 0 24px 65px rgba(0, 0, 0, .55), inset 0 0 0 1px #080809; pointer-events: none;
+            }
             .desktop-shell { display: none; }
-            .mobile-shell { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) 74px; background: #000; }
-            .mobile-header { padding: max(16px, env(safe-area-inset-top)) 18px 10px; background: rgba(0, 0, 0, .88); }
+            .mobile-shell {
+                width: min(390px, calc(100vw - 16px)); height: min(844px, calc(100dvh - 16px));
+                display: grid; grid-template-rows: auto minmax(0, 1fr) 74px; overflow: hidden;
+                border-radius: 50px; background: #000;
+            }
+            .mobile-header { padding: max(40px, env(safe-area-inset-top)) 18px 10px; background: rgba(0, 0, 0, .88); }
             .mobile-nav { height: 34px; display: grid; grid-template-columns: 80px 1fr 80px; align-items: center; }
             .mobile-back, .mobile-more { border: 0; background: transparent; color: var(--blue); font-size: 16px; cursor: pointer; }
             .mobile-back { display: flex; align-items: center; gap: 2px; padding: 0; justify-self: start; }
@@ -200,12 +215,20 @@
             .mobile-tab { padding: 0; border: 0; background: transparent; color: #8e8e93; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; }
             .mobile-tab i { font-size: 25px; }
             .mobile-tab.active { color: var(--blue); }
-            .mobile-extract { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .58); backdrop-filter: blur(6px); }
+            .mobile-extract {
+                position: fixed; inset: auto; z-index: 20; top: 50%; left: 50%;
+                width: min(390px, calc(100vw - 16px)); height: min(844px, calc(100dvh - 16px));
+                transform: translate(-50%, -50%); display: grid; place-items: center; overflow: hidden;
+                padding: 24px; border-radius: 50px; background: rgba(0, 0, 0, .58); backdrop-filter: blur(6px);
+            }
             .mobile-extract .extract-panel { width: 100%; max-width: 340px; border-radius: 14px; }
-            .viewer { padding: 0; background: #000; place-items: stretch; }
-            .viewer-window { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: #000; }
+            .viewer {
+                inset: auto; top: 50%; left: 50%; width: min(390px, calc(100vw - 16px)); height: min(844px, calc(100dvh - 16px));
+                transform: translate(-50%, -50%); padding: 0; overflow: hidden; border-radius: 50px; background: #000; place-items: stretch;
+            }
+            .viewer-window { width: 100%; height: 100%; max-height: none; display: flex; flex-direction: column; border: 0; border-radius: 0; background: #000; }
             .viewer-toolbar { height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 14px 0; background: rgba(0, 0, 0, .92); }
-            .viewer-body { max-height: calc(100dvh - 52px - env(safe-area-inset-top)); padding: 24px 18px 40px; }
+            .viewer-body { flex: 1; max-height: none; padding: 24px 18px 40px; }
             .gallery { grid-template-columns: 1fr; }
             .profile-document { grid-template-columns: 1fr; align-items: start; }
             .profile-document img { max-width: 240px; margin: 0 auto; }
@@ -313,6 +336,7 @@
             { id: 'likes', name: 'likes', type: 'folder', size: '4개 항목', modified: '오늘 오후 1:07', kind: '폴더' },
             { id: 'lately', name: 'lately.log', type: 'log', ext: 'LOG', size: '2KB', modified: '오늘 오후 1:07', kind: '로그 문서' },
             { id: 'contact', name: 'contact.vcf', type: 'vcf', ext: 'VCF', size: '2KB', modified: '오늘 오후 1:07', kind: 'vCard' },
+            { id: 'blog', name: 'blog.webloc', type: 'webloc', ext: 'WEB', size: '1KB', modified: '오늘 오후 1:07', kind: '웹 인터넷 위치' },
             { id: 'portfolio', name: 'portfolio.webloc', type: 'webloc', ext: 'WEB', size: '1KB', modified: '오늘 오후 1:07', kind: '웹 인터넷 위치' }
         ];
 
@@ -343,8 +367,11 @@
 VERSION:4.0
 FN:문경준
 EMAIL:m86865@naver.com
-URL:https://m86865.tistory.com/
 END:VCARD</code></pre><a class="action-link" href="mailto:m86865@naver.com"><i class="ph ph-envelope-simple"></i>메일 보내기</a><button class="action-button secondary" type="button" onclick="copyEmail(this)"><i class="ph ph-copy"></i>이메일 주소 복사</button></div>`
+            },
+            blog: {
+                title: 'blog.webloc',
+                html: `<h3 class="preview-title">Blog</h3><p class="preview-copy">문경준의 티스토리 블로그를 새 창에서 엽니다.</p><a class="action-link" href="https://m86865.tistory.com/" target="_blank" rel="noopener noreferrer"><i class="ph ph-arrow-square-out"></i>블로그 열기</a>`
             },
             portfolio: {
                 title: 'portfolio.webloc',
@@ -382,7 +409,7 @@ END:VCARD</code></pre><a class="action-link" href="mailto:m86865@naver.com"><i c
         function getItems() {
             if (currentPath === 'portfolio') return PORTFOLIO_ITEMS;
             return extracted
-                ? [...ROOT_ITEMS, { id: 'portfolio-folder', name: '문경준', type: 'folder', size: '6개 항목', modified: '오늘 오후 1:07', kind: '폴더' }]
+                ? [...ROOT_ITEMS, { id: 'portfolio-folder', name: '문경준', type: 'folder', size: '7개 항목', modified: '오늘 오후 1:07', kind: '폴더' }]
                 : ROOT_ITEMS;
         }
 
